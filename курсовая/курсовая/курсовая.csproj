@@ -77,6 +77,29 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="BookingLifeRules.cs" />
+    <Compile Include="BookingLifecycleStore.cs" />
+    <Compile Include="BookingLifecycleService.cs" />
+    <Compile Include="BookingEditService.cs" />
+    <Compile Include="BookingHistoryData.cs" />
+    <Compile Include="editBookingWindow.xaml.cs"><DependentUpon>editBookingWindow.xaml</DependentUpon></Compile>
+    <Page Include="editBookingWindow.xaml"><SubType>Designer</SubType><Generator>MSBuild:Compile</Generator></Page>
+    <Compile Include="StayRules.cs" />
+    <Compile Include="RoomAvailability.cs" />
+    <Compile Include="RoomPeriodService.cs" />
+    <Compile Include="BookingCreateService.cs" />
+    <Compile Include="roomPeriodsWindow.xaml.cs">
+      <DependentUpon>roomPeriodsWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="roomPeriodsWindow.xaml">
+      <SubType>Designer</SubType><Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="UserSession.cs" />
+    <Compile Include="RoomEditRules.cs" />
+    <Compile Include="RoomEditService.cs" />
+    <Compile Include="editRoomWindow.xaml.cs">
+      <DependentUpon>editRoomWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="accounts.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -155,6 +178,10 @@
     <Compile Include="workloads.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Page Include="editRoomWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="addRoomWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -328,5 +355,17 @@
       <LastGenOutput>Model1.cs</LastGenOutput>
     </Content>
   </ItemGroup>
+  <!-- Русские ресурсы именно HandyControl 3.5.1. packages.config восстанавливает пакет,
+       а этот элемент явно доставляет satellite assembly в ru рядом с EXE. -->
+  <ItemGroup>
+    <Content Include="..\packages\HandyControl.Lang.ru.3.5.1\lib\net481\ru\HandyControl.resources.dll">
+      <Link>ru\HandyControl.resources.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Target Name="EnsureRussianHandyControlResources" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\packages\HandyControl.Lang.ru.3.5.1\lib\net481\ru\HandyControl.resources.dll')"
+           Text="Не найден пакет HandyControl.Lang.ru 3.5.1. Выполните восстановление пакетов NuGet для решения." />
+  </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

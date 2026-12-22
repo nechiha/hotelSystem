@@ -30,6 +30,8 @@ namespace курсовая
     {
         private int _lastRegular, _lastVip, _lastTotalBusy, _lastTotalRooms;
         private DateTime _lastStart, _lastEnd;
+        private int _lastUnavailableOnly, _lastBoth, _lastFree;
+        private bool _reportReady;
 
         public workloadPage()
         {
@@ -48,6 +50,23 @@ namespace курсовая
 
         private void LoadWorkload()
         {
+            _reportReady=false;
+            if(workloadPieChart!=null)workloadPieChart.Series=new SeriesCollection();
+            if(reportNote!=null)reportNote.Text="Выберите корректный период для отчёта.";
+            if(regularValue!=null)regularValue.Text=vipValue.Text=totalBusyValue.Text=totalRoomsValue.Text="—";
+            if(exportExcelBtn!=null)exportExcelBtn.IsEnabled=false;
+            if(exportWordBtn!=null)exportWordBtn.IsEnabled=false;
+            try { LoadWorkloadCore(); }
+            catch(Exception ex)
+            {
+                workloadPieChart.Series=new SeriesCollection();
+                regularValue.Text=vipValue.Text=totalBusyValue.Text=totalRoomsValue.Text="—";
+                reportNote.Text="Отчёт не сформирован.";
+                MessageBox.Show(ex.Message,"Загрузка",MessageBoxButton.OK,MessageBoxImage.Warning);
+            }
+        }
+        private void LoadWorkloadCore()
+        {
             if (periodStartPicker?.SelectedDate == null || periodEndPicker?.SelectedDate == null)
                 return;
 
@@ -61,26 +80,22 @@ namespace курсовая
                 return;
             }
 
-            DateTime periodEndInclusive = periodEnd.AddDays(1).AddTicks(-1);
+            DateTime periodEndExclusive = periodEnd.AddDays(1);
 
             using (var context = new hotelSystemEntities1())
             {
-                var busy = (from br in context.bookingRooms
-                            join r in context.rooms on br.roomId equals r.roomId
-                            where br.bookings.bookingStatusId == 1
-                                  && br.arrivingDate <= periodEndInclusive
-                                  && br.departureDate >= periodStart
-                            select new { br.roomId, r.typeId })
-                            .Distinct()
-                            .ToList();
-
-                int regular = busy.Count(x => x.typeId <= 4);
-                int vip = busy.Count(x => x.typeId >= 5);
-                int totalBusy = regular + vip;
-
-                int totalRooms = context.rooms.Count();
-                int free = totalRooms - totalBusy;
-                if (free < 0) free = 0;
+                var bookedIds = new HashSet<int>(RoomAvailability.BookedIds(context,periodStart,periodEndExclusive));
+                var blockedIds = new HashSet<int>(RoomAvailability.BlockedIds(context,periodStart,periodEndExclusive));
+                var all = context.rooms.Select(r=>new {r.roomId,r.typeId}).ToList();
+                var busy = all.Where(r=>bookedIds.Contains(r.roomId)).ToList();
+                int regular = busy.Count(x=>x.typeId<=4);
+                int vip = busy.Count(x=>x.typeId>=5);
+                int totalBusy = busy.Count;
+                int totalRooms = all.Count;
+                int unavailableOnly = all.Count(r=>blockedIds.Contains(r.roomId) && !bookedIds.Contains(r.roomId));
+                int both = all.Count(r=>blockedIds.Contains(r.roomId) && bookedIds.Contains(r.roomId));
+                int free = all.Count(r=>!blockedIds.Contains(r.roomId) && !bookedIds.Contains(r.roomId));
+                _lastUnavailableOnly=unavailableOnly;_lastBoth=both;_lastFree=free;
 
                 _lastRegular = regular;
                 _lastVip = vip;
@@ -102,18 +117,20 @@ namespace курсовая
                 else
                     totalBusyValue.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE5, 0x39, 0x35)); // красный
 
-                UpdateChart(totalBusy, free);
+                UpdateChart(totalBusy, unavailableOnly, free);
+                reportNote.Text="Уникальные номера за период, не номеро-сутки. Старые/ожидаемые/проживающие — по плану, выселенные новые — по фактическим датам. Неотмеченный выезд удерживает будущие даты. Если есть и бронь, и ремонт в разные дни, номер включён в «Есть бронь». Таких номеров: "+both+".";
+                _reportReady=true;exportExcelBtn.IsEnabled=true;exportWordBtn.IsEnabled=true;
                
             }
         }
 
-        private void UpdateChart(int busy, int free)
+        private void UpdateChart(int busy, int unavailable, int free)
         {
             workloadPieChart.Series = new SeriesCollection
             {
                 new PieSeries
                 {
-                    Title = "Занято",
+                    Title = "Есть бронь",
                     Values = new ChartValues<int> { busy },
                     DataLabels = true,
                     Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE4, 0x90, 0xA5)),
@@ -121,7 +138,15 @@ namespace курсовая
                 },
                 new PieSeries
                 {
-                    Title = "Свободно",
+                    Title = "Только недоступность",
+                    Values = new ChartValues<int> { unavailable },
+                    DataLabels = true,
+                    Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF0, 0xB4, 0x68)),
+                    LabelPoint = p => $"{unavailable}"
+                },
+                new PieSeries
+                {
+                    Title = "Свободны весь период",
                     Values = new ChartValues<int> { free },
                     DataLabels = true,
                     Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE0, 0xE0, 0xE0)),
@@ -133,6 +158,7 @@ namespace курсовая
         // ===== EXCEL =====
         private void exportExcelBtn_Click(object sender, RoutedEventArgs e)
         {
+            if(!_reportReady){MessageBox.Show("Сначала сформируйте корректный отчёт.");return;}
             var dlg = new SaveFileDialog
             {
                 Filter = "Книга Excel (*.xlsx)|*.xlsx",
@@ -163,10 +189,14 @@ namespace курсовая
                     sheetData.Append(MakeRow("")); 
 
                     sheetData.Append(MakeRow("Показатель", "Значение"));
-                    sheetData.Append(MakeRow("Занято обычных номеров", _lastRegular.ToString()));
-                    sheetData.Append(MakeRow("Занято VIP номеров", _lastVip.ToString()));
-                    sheetData.Append(MakeRow("Всего занято", _lastTotalBusy.ToString()));
+                    sheetData.Append(MakeRow("Обычные номера с бронью за период", _lastRegular.ToString()));
+                    sheetData.Append(MakeRow("VIP номера с бронью за период", _lastVip.ToString()));
+                    sheetData.Append(MakeRow("Всего номеров с бронью за период", _lastTotalBusy.ToString()));
                     sheetData.Append(MakeRow("Всего номеров", _lastTotalRooms.ToString()));
+                    sheetData.Append(MakeRow("Только недоступность (без брони за период)", _lastUnavailableOnly.ToString()));
+                    sheetData.Append(MakeRow("Свободны весь период", _lastFree.ToString()));
+                    sheetData.Append(MakeRow("Из номеров с бронью: также имеют недоступность в периоде", _lastBoth.ToString()));
+                    sheetData.Append(MakeRow("Учёт уникальных номеров, не номеро-суток. Старые/ожидаемые/проживающие — по плану, выселенные новые — по фактическим датам. Неотмеченный выезд удерживает будущие даты. Последняя строка — часть номеров с бронью, не отдельная категория."));
 
                     wbPart.Workbook.Save();
                 }
@@ -198,6 +228,7 @@ namespace курсовая
         // ===== WORD =====
         private void exportWordBtn_Click(object sender, RoutedEventArgs e)
         {
+            if(!_reportReady){MessageBox.Show("Сначала сформируйте корректный отчёт.");return;}
             var dlg = new SaveFileDialog
             {
                 Filter = "Документ Word (*.docx)|*.docx",
@@ -231,10 +262,14 @@ namespace курсовая
                             new A.InsideVerticalBorder { Val = A.BorderValues.Single, Size = 6 })));
 
                     table.AppendChild(MakeTableRow("Показатель", "Значение", header: true));
-                    table.AppendChild(MakeTableRow("Занято обычных номеров", _lastRegular.ToString()));
-                    table.AppendChild(MakeTableRow("Занято VIP номеров", _lastVip.ToString()));
-                    table.AppendChild(MakeTableRow("Всего занято", _lastTotalBusy.ToString()));
+                    table.AppendChild(MakeTableRow("Обычные номера с бронью за период", _lastRegular.ToString()));
+                    table.AppendChild(MakeTableRow("VIP номера с бронью за период", _lastVip.ToString()));
+                    table.AppendChild(MakeTableRow("Всего номеров с бронью за период", _lastTotalBusy.ToString()));
                     table.AppendChild(MakeTableRow("Всего номеров", _lastTotalRooms.ToString()));
+                    table.AppendChild(MakeTableRow("Только недоступность (без брони за период)", _lastUnavailableOnly.ToString()));
+                    table.AppendChild(MakeTableRow("Свободны весь период", _lastFree.ToString()));
+                    table.AppendChild(MakeTableRow("Из номеров с бронью: также имеют недоступность", _lastBoth.ToString()));
+                    body.AppendChild(MakeParagraph("Учёт уникальных номеров, не номеро-суток. Старые/ожидаемые/проживающие — по плану, выселенные новые — по фактическим датам. Неотмеченный выезд удерживает будущие даты. Номера с бронью и недоступностью в разные дни учтены среди номеров с бронью."));
 
                     body.AppendChild(table);
                     mainPart.Document.Save();

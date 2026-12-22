@@ -95,6 +95,7 @@ WHERE a.accLogin = N'{login.Replace("'", "''")}'
                 gw.roomsManagementBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
                 gw.rateBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 
+                UserSession.RoleId = roleId; // Роль для проверки новой операции редактирования.
                 gw.Show();
                 this.Close();
             }

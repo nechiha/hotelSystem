@@ -33,7 +33,7 @@
 
                 <hc:TextBox x:Name="searchBookingTB"
                             Height="50"
-                            Width="1000"
+                            Width="850"
                             VerticalAlignment="Top"
                             HorizontalAlignment="Left"
                             hc:InfoElement.Placeholder="Поиск"
@@ -52,6 +52,11 @@
                         <ComboBoxItem Content="🏠 Текущие" Tag="Current"/>
                         <ComboBoxItem Content="✅ Завершённые" Tag="Completed"/>
                         <ComboBoxItem Content="❌ Отменённые" Tag="Canceled"/>
+                        <ComboBoxItem Content="Ожидаются (новые)" Tag="Waiting"/>
+                        <ComboBoxItem Content="Заезды сегодня (новые)" Tag="ArrivalsToday"/>
+                        <ComboBoxItem Content="Выезды сегодня (новые)" Tag="DeparturesToday"/>
+                        <ComboBoxItem Content="Просроченные выезды (новые)" Tag="Overdue"/>
+                        <ComboBoxItem Content="Старые записи" Tag="Legacy"/>
                     </ComboBox>
                     <Image Source="/Icon/filledFilter.png"
                            IsHitTestVisible="False"
@@ -73,6 +78,8 @@
                         Background="#f0f0f0"
                         BorderThickness="0"/>
 
+                <Button Content="Обновить" Width="120" Height="50" Margin="12,0,0,0" FontSize="16"
+                        Click="RefreshHistory_Click" hc:BorderElement.CornerRadius="12"/>
             </StackPanel>
 
 
@@ -97,7 +104,7 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <hc:Card Width="250"
-                                 Height="260"
+                                 Height="320"
                                  BorderThickness="0"
                                  Margin="15"
                                  Padding="10"
@@ -134,7 +141,7 @@
                                                    Text="{Binding departureDate, StringFormat='{}{0:dd.MM}'}"/>
 
                                     <!-- Статус бронирования -->
-                                   <TextBlock Text="{Binding displayStatus}"
+                                   <TextBlock Text="{Binding displayStatus}" TextWrapping="Wrap"
                                               FontSize="13"
                                               FontWeight="Bold"
                                               Foreground="{Binding statusColor}"

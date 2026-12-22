@@ -1,0 +1,67 @@
+<Window x:Class="курсовая.editBookingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
+        Title="Изменение бронирования" Width="1100" Height="840" MinWidth="900" MinHeight="700"
+        ResizeMode="CanResize" WindowStartupLocation="CenterOwner" Language="ru-RU"
+        Icon="/Icon/IconWithoutBackground.png" FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Border Background="White" ClipToBounds="True">
+        <Viewbox Stretch="Uniform" StretchDirection="Both">
+            <Grid Width="1084" Height="800">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,0,18">
+                        <TextBlock x:Name="headingText" FontSize="32" Foreground="#e490a5"/>
+                        <TextBlock x:Name="guestText" FontSize="17" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <TextBlock Text="Изменяется только предстоящая новая бронь. Данные гостя в этой форме не редактируются." FontSize="13" Foreground="Gray" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Дата заезда" FontSize="16"/>
+                            <DatePicker x:Name="startPicker" Height="40" FontSize="18" Style="{StaticResource DatePickerExtend}" SelectedDateChanged="SearchInputs_Changed"/>
+                            <TextBlock Text="Дата выезда (не включается)" FontSize="16" Margin="0,12,0,0"/>
+                            <DatePicker x:Name="endPicker" Height="40" FontSize="18" Style="{StaticResource DatePickerExtend}" SelectedDateChanged="SearchInputs_Changed"/>
+                            <TextBlock Text="Количество гостей" FontSize="16" Margin="0,12,0,0"/>
+                            <ComboBox x:Name="guestsCB" Height="40" FontSize="18" Style="{StaticResource ComboBoxExtend}" SelectionChanged="SearchInputs_Changed"/>
+                            <Button Content="Обновить доступные номера" Height="42" Margin="0,14,0,12" FontSize="17"
+                                    Click="FindRooms_Click" hc:BorderElement.CornerRadius="12" Background="#FFF0F4"/>
+                            <TextBlock Text="Комната" FontSize="16"/>
+                            <ComboBox x:Name="roomCB" Height="40" FontSize="16" DisplayMemberPath="Label" SelectedValuePath="Id"
+                                      Style="{StaticResource ComboBoxExtend}" SelectionChanged="Room_Changed"/>
+                            <TextBlock x:Name="roomsHint" FontSize="13" TextWrapping="Wrap" Foreground="Gray" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <TextBlock Text="Дополнительные услуги" FontSize="20" Margin="0,0,0,10"/>
+                            <ListBox x:Name="optionsList" Grid.Row="1" BorderBrush="#EBDDE1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Click="Option_Click" Margin="6" VerticalContentAlignment="Center">
+                                            <TextBlock Text="{Binding Label}" Width="385" TextWrapping="Wrap" FontSize="15"/>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Row="2" Text="При смене дат, комнаты или состава услуг все выбранные услуги и проживание пересчитываются по текущим ценам. Только изменение количества гостей не меняет счёт."
+                                       FontSize="13" Foreground="Gray" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                        </Grid>
+                    </Grid>
+                    <Border Grid.Row="2" Background="#FFF0F4" CornerRadius="12" Padding="16" Margin="0,18,0,14">
+                        <StackPanel>
+                            <TextBlock x:Name="oldTotalText" FontSize="18"/>
+                            <TextBlock x:Name="quoteText" Text="Изменения не рассчитаны" FontSize="18" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Отмена" Width="140" Height="44" Margin="0,0,12,0" FontSize="18" Click="Cancel_Click" hc:BorderElement.CornerRadius="12"/>
+                        <Button Content="Рассчитать изменения" Width="235" Height="44" Margin="0,0,12,0" FontSize="18" Click="Calculate_Click" hc:BorderElement.CornerRadius="12"/>
+                        <Button x:Name="saveBtn" Content="Сохранить" Width="160" Height="44" FontSize="18" IsEnabled="False" Click="Save_Click"
+                                hc:BorderElement.CornerRadius="12" Background="#e490a5" Foreground="White"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
+</Window>

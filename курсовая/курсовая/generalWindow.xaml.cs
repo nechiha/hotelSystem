@@ -54,13 +54,15 @@ namespace курсовая
 
         private void exitBtn_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: create your own exit-window or download Xceed.Wpf.Toolkit
-
+            // Подписи берутся из HandyControl.Lang.ru той же версии, что и библиотека.
+            // Владелец — главное окно; случайное нажатие Enter не завершает приложение.
             MessageBoxResult result = MessageBox.Show(
+                this,
                 "Вы уверены, что хотите выйти?",
                 "Подтверждение",
                 MessageBoxButton.YesNo,
-                MessageBoxImage.Question );
+                MessageBoxImage.Question,
+                MessageBoxResult.No);
             if (result == MessageBoxResult.Yes)
             {
                 this.Close();

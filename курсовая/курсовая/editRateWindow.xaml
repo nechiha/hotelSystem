@@ -6,185 +6,195 @@
         xmlns:local="clr-namespace:курсовая"
         mc:Ignorable="d"
         xmlns:hc="https://handyorg.github.io/handycontrol"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Title="Изменение тарифа" Height="700" Width="1150"
         WindowStartupLocation="CenterScreen"
         Icon="/Icon/IconWithoutBackground.png"
-        FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="0.4*"></RowDefinition>
-            <RowDefinition></RowDefinition>
-            <RowDefinition Height="0.3*"></RowDefinition>
-        </Grid.RowDefinitions>
-
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition></ColumnDefinition>
-            <ColumnDefinition></ColumnDefinition>
-        </Grid.ColumnDefinitions>
-
-        <StackPanel VerticalAlignment="top"
-            HorizontalAlignment="Center"
-            Grid.Row="0"
-            Grid.ColumnSpan="2"
-            Grid.RowSpan="2"
-            Width="1000"
-            Height="250">
-    <TextBlock Text="Изменение тарифа"
-               FontSize="40"
-               HorizontalAlignment="Center"
-               Margin="0 25"/>
-    <TextBox x:Name="insertRateNameTB"
-             Margin="60 40"
-             Width="500"
-             Height="35"
-             Style="{StaticResource TextBoxExtend}"
-             hc:InfoElement.Placeholder="Название тарифа"
-             hc:BorderElement.CornerRadius="10"
-             FontSize="15"
-             HorizontalAlignment="Left"
-             VerticalAlignment="Bottom"/>
-    <TextBlock Text="Стоимость:"
-               FontSize="15"
-               Margin="65 0 0 0"/>
-</StackPanel>
-
-        <StackPanel Grid.Row="1"
-                     VerticalAlignment="Center">
-
-            <TextBox x:Name="singleRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="1-местный №"
-                     ToolTip="Введите стоимость одноместного номера"
-                     hc:InfoElement.Necessary="True"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="doubleRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="2-местный №"
-                     ToolTip="Введите стоимость двумесного номера"                     
-                     hc:InfoElement.Necessary="True"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="tripleRoomPriceTb"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="3-местный №"
-                     ToolTip="Введите стоимость трехместного номера"                     
-                     hc:InfoElement.Necessary="True"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="quadrupleRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="4-местный №"
-                     ToolTip="Введите стоимость четырехместного номера"
-                     hc:InfoElement.Necessary="True"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-
-            <StackPanel Orientation="Horizontal"
-                        VerticalAlignment="Center"
+        FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC"
+        MinWidth="960"
+        MinHeight="600">
+    <!-- Пропорциональное масштабирование формы; исходные элементы сохранены. -->
+    <Border Background="White" ClipToBounds="True">
+        <Viewbox Stretch="Uniform" StretchDirection="Both"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid Width="1134" Height="660">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="0.4*"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition Height="0.3*"></RowDefinition>
+                    </Grid.RowDefinitions>
+            
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+            
+                    <StackPanel VerticalAlignment="top"
                         HorizontalAlignment="Center"
-                        ToolTip="Отметьте, входит ли завтрак в стоимость тарифа">
-                <TextBlock Text="Завтрак"
+                        Grid.Row="0"
+                        Grid.ColumnSpan="2"
+                        Grid.RowSpan="2"
+                        Width="1000"
+                        Height="250">
+                <TextBlock Text="Изменение тарифа"
+                           FontSize="40"
+                           HorizontalAlignment="Center"
+                           Margin="0 25"/>
+                <TextBox x:Name="insertRateNameTB"
+                         Margin="60 40"
+                         Width="500"
+                         Height="35"
+                         Style="{StaticResource TextBoxExtend}"
+                         hc:InfoElement.Placeholder="Название тарифа"
+                         hc:BorderElement.CornerRadius="10"
+                         FontSize="15"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Bottom"/>
+                <TextBlock Text="Стоимость:"
                            FontSize="15"
-                           Margin="10"/>
-                <ToggleButton x:Name="isBreakfastIncludedTglBtn" 
-                              Style="{StaticResource ToggleButtonSwitch}"
-                              Background="Pink"
-                              Checked="isBreakfastIncludedTglBtn_Checked"
-                              Unchecked="isBreakfastIncludedTglBtn_Unchecked"/>
+                           Margin="65 0 0 0"/>
             </StackPanel>
-
-        </StackPanel>
-
-
-        <StackPanel Grid.Row="1"
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center">
-
-            <TextBox x:Name="singleVIPRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="1-местный VIP"
-                     ToolTip="Введите стоимость одноместного VIP номера"
-                     hc:InfoElement.Necessary="False"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="doubleVIPRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="2-местный VIP"
-                     ToolTip="Введите стоимость двуместного VIP номера"
-                     hc:InfoElement.Necessary="False"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="tripleVIPRoomPriceTb"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="3-местный VIP"
-                     ToolTip="Введите стоимость трехместного VIP номера"
-                     hc:InfoElement.Necessary="False"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-            <TextBox x:Name="quadrupleVIPRoomPriceTB"
-                     Height="35"
-                     hc:BorderElement.CornerRadius="10"                        
-                     Width="300"
-                     hc:InfoElement.Placeholder="4-местный VIP"
-                     ToolTip="Введите стоимость четырехместного VIP номера"
-                     hc:InfoElement.Necessary="False"
-                     Style="{StaticResource TextBoxExtend}"
-                     FontSize="15"
-                     Margin="10"/>
-
-            <StackPanel Orientation="Horizontal"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Center"
-                        ToolTip="Отметьте, входит ли завтрак в стоимость тарифа">
-
-                <TextBlock Text="Завтрак"
-                           FontSize="15"
-                           Margin="10"/>
-                <ToggleButton x:Name="isVIPBreakfastIncludedTglBtn" 
-                              Style="{StaticResource ToggleButtonSwitch}"
-                              Background="Pink"
-                              Checked="isVIPBreakfastIncludedTglBtn_Checked"
-                              Unchecked="isVIPBreakfastIncludedTglBtn_Unchecked"/>
-            </StackPanel>
-
-        </StackPanel>
-
-        <Button x:Name="saveEditedRateBtn"
-                Content="Сохранить"
-                Grid.ColumnSpan="2"
-                Grid.Row="2"
-                FontSize="25"
-                Width="250"
-                Height="55"
-                Foreground="White"
-                Background="#e490a5"
-                hc:BorderElement.CornerRadius="15"
-                Click="saveEditedRateBtn_Click"/>
-        
-       
-    </Grid>
+            
+                    <StackPanel Grid.Row="1"
+                                 VerticalAlignment="Center">
+            
+                        <TextBox x:Name="singleRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="1-местный №"
+                                 ToolTip="Введите стоимость одноместного номера"
+                                 hc:InfoElement.Necessary="True"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="doubleRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="2-местный №"
+                                 ToolTip="Введите стоимость двумесного номера"                     
+                                 hc:InfoElement.Necessary="True"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="tripleRoomPriceTb"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="3-местный №"
+                                 ToolTip="Введите стоимость трехместного номера"                     
+                                 hc:InfoElement.Necessary="True"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="quadrupleRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="4-местный №"
+                                 ToolTip="Введите стоимость четырехместного номера"
+                                 hc:InfoElement.Necessary="True"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+            
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    ToolTip="Отметьте, входит ли завтрак в стоимость тарифа">
+                            <TextBlock Text="Завтрак"
+                                       FontSize="15"
+                                       Margin="10"/>
+                            <ToggleButton x:Name="isBreakfastIncludedTglBtn" 
+                                          Style="{StaticResource ToggleButtonSwitch}"
+                                          Background="Pink"
+                                          Checked="isBreakfastIncludedTglBtn_Checked"
+                                          Unchecked="isBreakfastIncludedTglBtn_Unchecked"/>
+                        </StackPanel>
+            
+                    </StackPanel>
+            
+            
+                    <StackPanel Grid.Row="1"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+            
+                        <TextBox x:Name="singleVIPRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="1-местный VIP"
+                                 ToolTip="Введите стоимость одноместного VIP номера"
+                                 hc:InfoElement.Necessary="False"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="doubleVIPRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="2-местный VIP"
+                                 ToolTip="Введите стоимость двуместного VIP номера"
+                                 hc:InfoElement.Necessary="False"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="tripleVIPRoomPriceTb"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="3-местный VIP"
+                                 ToolTip="Введите стоимость трехместного VIP номера"
+                                 hc:InfoElement.Necessary="False"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+                        <TextBox x:Name="quadrupleVIPRoomPriceTB"
+                                 Height="35"
+                                 hc:BorderElement.CornerRadius="10"                        
+                                 Width="300"
+                                 hc:InfoElement.Placeholder="4-местный VIP"
+                                 ToolTip="Введите стоимость четырехместного VIP номера"
+                                 hc:InfoElement.Necessary="False"
+                                 Style="{StaticResource TextBoxExtend}"
+                                 FontSize="15"
+                                 Margin="10"/>
+            
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    ToolTip="Отметьте, входит ли завтрак в стоимость тарифа">
+            
+                            <TextBlock Text="Завтрак"
+                                       FontSize="15"
+                                       Margin="10"/>
+                            <ToggleButton x:Name="isVIPBreakfastIncludedTglBtn" 
+                                          Style="{StaticResource ToggleButtonSwitch}"
+                                          Background="Pink"
+                                          Checked="isVIPBreakfastIncludedTglBtn_Checked"
+                                          Unchecked="isVIPBreakfastIncludedTglBtn_Unchecked"/>
+                        </StackPanel>
+            
+                    </StackPanel>
+            
+                    <Button x:Name="saveEditedRateBtn"
+                            Content="Сохранить"
+                            Grid.ColumnSpan="2"
+                            Grid.Row="2"
+                            FontSize="25"
+                            Width="250"
+                            Height="55"
+                            Foreground="White"
+                            Background="#e490a5"
+                            hc:BorderElement.CornerRadius="15"
+                            Click="saveEditedRateBtn_Click"/>
+                    
+                   
+                </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
 </Window>

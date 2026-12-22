@@ -6,85 +6,95 @@
         xmlns:local="clr-namespace:курсовая"
         mc:Ignorable="d"
         xmlns:hc="https://handyorg.github.io/handycontrol"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Title="Обзор номера" Height="700" Width="1150"
         WindowStartupLocation="CenterScreen"
         Icon="/Icon/IconWithoutBackground.png"
-        FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC">
+        FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC"
+        MinWidth="960"
+        MinHeight="600">
 
     <Window.Resources>
         <local:RoomImageConverter x:Key="RoomImageConverter"/>
     </Window.Resources>
     
-    <Grid x:Name="roomReviewGrid">
-
-        <Grid.RowDefinitions>
-            <RowDefinition></RowDefinition>
-            <RowDefinition Height="0.2*"></RowDefinition>
-        </Grid.RowDefinitions>
-
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1.5*"></ColumnDefinition>
-            <ColumnDefinition></ColumnDefinition>
-        </Grid.ColumnDefinitions>
-
-        <Image x:Name="roomImage"
-               Source="{Binding roomImage, Converter={StaticResource RoomImageConverter}}"
-               Stretch="UniformToFill"
-               Height="600"
-               Margin="15"/>
-
-        <StackPanel Grid.Column="1">
-            <TextBlock x:Name="roomNumberTB" 
-                       Text="Номер комнаты"
-                       FontSize="40"
-                       FontWeight="Medium"
-                       HorizontalAlignment="Center"
-                       Margin="30"/>
-            <TextBlock x:Name="roomTypeText" 
-                       Text="тип "
-                       HorizontalAlignment="Center"
-                       Margin="-20"
-                       Foreground="Gray"
-                       FontSize="15"/>
-
-            <ContentControl x:Name="DynamicContentControl" 
-                            Margin="10,0,20,0"/>
-
-
-        </StackPanel>
-
-        <Button x:Name="escapeFromReviewBtn"
-                Content="Назад"
-                ToolTip="Вернуться назад"
-                Grid.Row="1"
-                FontSize="17"
-                Width="140"
-                Height="30"
-                Margin="10"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Bottom"
-                hc:BorderElement.CornerRadius="10"
-                Click="escapeFromReviewBtn_Click"/>
-
-        <Button x:Name="toBookBtn"
-                Content="Забронировать"
-                Grid.Column="2"
-                Grid.Row="1"
-                FontSize="25"
-                Width="250"
-                Height="55"
-                Margin="10"
-                Foreground="White"
-                Background="#e490a5"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Bottom"
-                hc:BorderElement.CornerRadius="15"
-                Visibility="Hidden"
-                Click="toBookBtn_Click"/>
-
-
-
-
-    </Grid>
+    <!-- Пропорциональное масштабирование формы; исходные элементы сохранены. -->
+    <Border Background="White" ClipToBounds="True">
+        <Viewbox Stretch="Uniform" StretchDirection="Both"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid Width="1134" Height="660">
+                <Grid x:Name="roomReviewGrid">
+            
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition Height="0.2*"></RowDefinition>
+                    </Grid.RowDefinitions>
+            
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*"></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+            
+                    <Image x:Name="roomImage"
+                           Source="{Binding roomImage, Converter={StaticResource RoomImageConverter}}"
+                           Stretch="UniformToFill"
+                           Height="600"
+                           Margin="15"/>
+            
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="roomNumberTB" 
+                                   Text="Номер комнаты"
+                                   FontSize="40"
+                                   FontWeight="Medium"
+                                   HorizontalAlignment="Center"
+                                   Margin="30"/>
+                        <TextBlock x:Name="roomTypeText" 
+                                   Text="тип "
+                                   HorizontalAlignment="Center"
+                                   Margin="-20"
+                                   Foreground="Gray"
+                                   FontSize="15"/>
+            
+                        <ContentControl x:Name="DynamicContentControl" 
+                                        Margin="10,0,20,0"/>
+            
+            
+                    </StackPanel>
+            
+                    <Button x:Name="escapeFromReviewBtn"
+                            Content="Назад"
+                            ToolTip="Вернуться назад"
+                            Grid.Row="1"
+                            FontSize="17"
+                            Width="140"
+                            Height="30"
+                            Margin="10"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            hc:BorderElement.CornerRadius="10"
+                            Click="escapeFromReviewBtn_Click"/>
+            
+                    <Button x:Name="toBookBtn"
+                            Content="Забронировать"
+                            Grid.Column="2"
+                            Grid.Row="1"
+                            FontSize="25"
+                            Width="250"
+                            Height="55"
+                            Margin="10"
+                            Foreground="White"
+                            Background="#e490a5"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            hc:BorderElement.CornerRadius="15"
+                            Visibility="Hidden"
+                            Click="toBookBtn_Click"/>
+            
+            
+            
+            
+                </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
 </Window>

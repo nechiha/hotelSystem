@@ -93,6 +93,23 @@
                 <DataGridTextColumn IsReadOnly="True" Width="180"
                             CanUserResize="False"
                             Header="Категория" Binding="{Binding category}"/>
+                <DataGridTextColumn Header="Сегодня" Binding="{Binding todayState}" IsReadOnly="True" Width="170"/>
+                <DataGridTemplateColumn Header="Действия" Width="350" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                            <Button Content="Редактировать" Tag="{Binding roomId}"
+                                    Margin="6" Padding="10,5" FontSize="18"
+                                    MinHeight="38" hc:BorderElement.CornerRadius="15"
+                                    Background="#e490a5" Foreground="White"
+                                    Click="editRoomBtn_Click"/>
+                            <Button Content="Недоступность" Tag="{Binding roomId}" Click="roomPeriodsBtn_Click"
+                                    Margin="4" Padding="8,5" FontSize="16" MinHeight="38"
+                                    hc:BorderElement.CornerRadius="15" Background="#FFF0F4" Foreground="#A34A64"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

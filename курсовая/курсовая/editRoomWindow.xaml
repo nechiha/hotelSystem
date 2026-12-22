@@ -1,0 +1,83 @@
+﻿<Window x:Class="курсовая.editRoomWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
+        Title="Редактирование номера" Width="780" Height="740"
+        MinWidth="620" MinHeight="580" WindowStartupLocation="CenterOwner"
+        Icon="/Icon/IconWithoutBackground.png"
+        FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC" FontSize="15"
+        Loaded="Window_Loaded" Closing="Window_Closing"
+        ResizeMode="CanResize">
+    <!-- Пропорциональное масштабирование формы; исходные элементы сохранены. -->
+    <Border Background="White" ClipToBounds="True">
+        <Viewbox Stretch="Uniform" StretchDirection="Both"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid Width="764" Height="700">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Редактирование номера" FontSize="36" FontWeight="Medium"
+                               Foreground="#e490a5" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,0,22"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="editorPanel" IsEnabled="False">
+                            <TextBlock Text="Номер комнаты *"/>
+                            <TextBox x:Name="roomNumberTB" FontSize="16" Height="38" Margin="0,5,0,12"
+                                     Style="{StaticResource TextBoxExtend}" hc:BorderElement.CornerRadius="10"/>
+                            <TextBlock Text="Этаж *"/>
+                            <ComboBox x:Name="floorCB" FontSize="16" Height="38" Margin="0,5,0,12"
+                                      Style="{StaticResource ComboBoxExtend}" hc:BorderElement.CornerRadius="10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Text="Вместимость *"/>
+                                    <ComboBox x:Name="capacityCB" FontSize="16" Height="38" Margin="0,5,0,12"
+                                      Style="{StaticResource ComboBoxExtend}" hc:BorderElement.CornerRadius="10"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Категория *"/>
+                                    <ComboBox x:Name="categoryCB" FontSize="16" Height="38" Margin="0,5,0,12"
+                                      Style="{StaticResource ComboBoxExtend}" hc:BorderElement.CornerRadius="10"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="При текущих и будущих бронях изменение категории и вместимости запрещено."
+                                       TextWrapping="Wrap" FontSize="13" Foreground="#666666" Margin="0,0,0,12"/>
+                            <TextBlock Text="Описание — до 500 символов"/>
+                            <TextBox x:Name="descriptionTB" Height="95" TextWrapping="Wrap" AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto" Margin="0,5,0,12" FontSize="16"
+                                     Style="{StaticResource TextBoxExtend}" hc:BorderElement.CornerRadius="10"
+                                     VerticalContentAlignment="Top" Padding="8"/>
+                            <TextBlock Text="Фотография — JPG, PNG или BMP, до 10 МБ"/>
+                            <Grid Margin="0,8,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Border Background="#F3F3F3" Height="125" CornerRadius="10" Padding="4"><Image x:Name="photoPreview" Stretch="Uniform"/></Border>
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <Button Content="Выбрать новое фото…" Click="ChoosePhoto_Click" Padding="12,6"
+                                            Height="40" FontSize="16" hc:BorderElement.CornerRadius="15"
+                                            Background="#e490a5" Foreground="White"/>
+                                    <Button x:Name="resetPhotoBtn" Content="Вернуть исходное фото" Click="ResetPhoto_Click"
+                                            IsEnabled="False" Padding="12,6" Margin="0,8,0,0" Height="40" FontSize="16"
+                                            hc:BorderElement.CornerRadius="15" Background="#FFF6F8"
+                                            Foreground="#A34A64" BorderBrush="#e490a5" BorderThickness="1"/>
+                                    <TextBlock x:Name="photoInfo" Text="Без замены сохраняется прежнее фото."
+                                               TextWrapping="Wrap" FontSize="13" Foreground="#666666" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="Отмена" Width="150" Height="46" FontSize="20" Margin="0,0,12,0"
+                                hc:BorderElement.CornerRadius="15" Background="#FFF6F8" Foreground="#A34A64"
+                                BorderBrush="#e490a5" BorderThickness="1" Click="Cancel_Click"/>
+                        <Button x:Name="saveBtn" Content="Сохранить" Width="170" Height="46" FontSize="20"
+                                hc:BorderElement.CornerRadius="15" IsEnabled="False"
+                                Background="#e490a5" Foreground="White" Click="Save_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
+</Window>

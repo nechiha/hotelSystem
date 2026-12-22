@@ -38,25 +38,30 @@ namespace курсовая
             managmentFilterCB.Items.Add("Только VIP");
             managmentFilterCB.Items.Add("Свободны сегодня");
             managmentFilterCB.Items.Add("Заняты сегодня");
+            managmentFilterCB.Items.Add("Недоступны сегодня");
             managmentFilterCB.SelectedIndex = 0;
             managmentFilterCB.SelectionChanged += (s, e) => _roomsView?.Refresh();
         }
 
         private void LoadRooms()
         {
+            try { LoadRoomsCore(); }
+            catch (Exception ex)
+            {
+                _roomsView=null;workloadDataGrid.ItemsSource=null;
+                MessageBox.Show(ex.Message,"Номерной фонд",MessageBoxButton.OK,MessageBoxImage.Warning);
+            }
+        }
+        private void LoadRoomsCore()
+        {
             using (var context = new hotelSystemEntities1())
             {
                 DateTime today = DateTime.Today;
                 DateTime todayEnd = today.AddDays(1);
 
-                // id номеров, занятых сегодня
-                var occupiedTodayIds = context.bookingRooms
-                    .Where(br => br.bookings.bookingStatusId == 1
-                                 && br.arrivingDate < todayEnd
-                                 && br.departureDate >= today)
-                    .Select(br => br.roomId)
-                    .Distinct()
-                    .ToList();
+                var occupiedTodayIds = RoomAvailability.BookedIds(context,today,todayEnd);
+                var blockedTodayIds = RoomAvailability.BlockedIds(context,today,todayEnd);
+                var checkedInIds = BookingLifecycleStore.CheckedInRooms(context);
 
                 var rooms = (from r in context.rooms
                              join rt in context.roomTypes on r.typeId equals rt.typeId
@@ -71,11 +76,16 @@ namespace курсовая
                              .ToList()
                              .Select(r => new
                              {
+                                 r.roomId,
                                  r.roomNumber,
                                  r.roomFloor,
                                  capacity = r.typeId > 4 ? r.typeId - 4 : r.typeId,
                                  category = r.typeId > 4 ? "VIP" : "Обычный",
-                                 isBusyToday = occupiedTodayIds.Contains(r.roomId)
+                                 isBusyToday = occupiedTodayIds.Contains(r.roomId),
+                                 isBlockedToday = blockedTodayIds.Contains(r.roomId),
+                                 todayState = occupiedTodayIds.Contains(r.roomId)
+                                     ? (blockedTodayIds.Contains(r.roomId) ? "Конфликт данных" : (checkedInIds.Contains(r.roomId) ? "Проживает" : "Забронирован"))
+                                     : (blockedTodayIds.Contains(r.roomId) ? "Недоступен" : "Свободен")
                              })
                              .ToList();
 
@@ -101,8 +111,9 @@ namespace курсовая
             {
                 case "Только обычные": return room.category == "Обычный";
                 case "Только VIP": return room.category == "VIP";
-                case "Свободны сегодня": return room.isBusyToday == false;
+                case "Свободны сегодня": return room.isBusyToday == false && room.isBlockedToday == false;
                 case "Заняты сегодня": return room.isBusyToday == true;
+                case "Недоступны сегодня": return room.isBlockedToday == true;
                 default: return true;
             }
         }
@@ -110,6 +121,57 @@ namespace курсовая
         private void searchManagementRoomsTB_TextChanged(object sender, TextChangedEventArgs e)
         {
             _roomsView?.Refresh();
+        }
+
+        private void editRoomBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button == null || !(button.Tag is int)) return;
+            try
+            {
+                RoomEditService.EnsureAccess();
+                var window = new editRoomWindow((int)button.Tag);
+                var owner = Window.GetWindow(this);
+                if (owner != null) window.Owner = owner;
+                if (window.ShowDialog() != true) return;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось открыть редактирование.\n" + ex.Message,
+                    "Редактирование номера", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Ошибка обновления списка не должна выглядеть как ошибка уже выполненного сохранения.
+            try
+            {
+                var sort = _roomsView == null ? null : _roomsView.SortDescriptions.ToList();
+                LoadRoomsCore(); // значения поиска и фильтра остаются прежними
+                if (sort != null)
+                    foreach (var item in sort) _roomsView.SortDescriptions.Add(item);
+                MessageBox.Show("Изменения номера сохранены.", "Редактирование номера",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Изменения сохранены, но список не удалось обновить. Откройте раздел заново.\n"
+                    + ex.Message, "Обновление списка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void roomPeriodsBtn_Click(object sender,RoutedEventArgs e)
+        {
+            var button=sender as Button;
+            if(button==null || !(button.Tag is int))return;
+            try
+            {
+                RoomEditService.EnsureAccess();
+                var window=new roomPeriodsWindow((int)button.Tag);
+                var owner=Window.GetWindow(this);if(owner!=null)window.Owner=owner;
+                window.ShowDialog();
+            }
+            catch(Exception ex){MessageBox.Show(ex.Message,"Недоступность номера",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            LoadRooms();
         }
 
         private void addRoomBtn_Click(object sender, RoutedEventArgs e)

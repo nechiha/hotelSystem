@@ -1,186 +1,61 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.ComponentModel;
-using System.Data.Entity;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media;
-using курсовая.Properties;
 
 namespace курсовая
 {
-    public partial class bookingHistoryPage : Page
+    public partial class bookingHistoryPage:Page
     {
         private ICollectionView _bookingsView;
-
-        public bookingHistoryPage()
-        {
-            InitializeComponent();
-            LoadBookingHistory();
-        }
-
+        public bookingHistoryPage(){InitializeComponent();LoadBookingHistory();}
         private void LoadBookingHistory()
         {
-            using (var context = new hotelSystemEntities1())
+            try
             {
-                DateTime today = DateTime.Today;
-
-                var rawData = context.bookingRooms
-                    .Include(br => br.bookings)
-                    .Include(br => br.bookings.clients)
-                    .Include(br => br.rooms)
-                    .Include(br => br.rooms.roomTypes)
-                    .Select(br => new
-                    {
-                        br.bookingId,
-                        br.rooms.roomId,
-                        br.rooms.roomNumber,
-                        br.rooms.roomImage,
-                        br.rooms.roomTypes.typeName,
-                        br.bookings.clients.clientSurname,
-                        br.bookings.clients.clientName,
-                        br.bookings.clients.clientPatronomyc,
-                        br.bookings.clients.clientPhone,
-                        br.arrivingDate,
-                        br.departureDate,
-                        br.bookings.bookingStatusId
-                    })
-                    .ToList();
-
-                var optionsByBooking = context.bookingOptions
-                    .Select(bo => new { bo.bookingId, bo.options.optionName })
-                    .ToList()
-                    .GroupBy(x => x.bookingId)
-                    .ToDictionary(g => g.Key, g => g.Select(x => x.optionName).ToList());
-
-                var bookings = rawData.Select(item =>
-                {
-                    string displayStatus;
-                    Brush statusColor;
-
-                    if (item.bookingStatusId == 2)
-                    {
-                        displayStatus = "Отменено";
-                        statusColor = new SolidColorBrush(Color.FromRgb(0xE5, 0x39, 0x35));
-                    }
-                    else if (item.departureDate.Date < today)
-                    {
-                        displayStatus = "Завершено";
-                        statusColor = new SolidColorBrush(Color.FromRgb(0x9E, 0x9E, 0x9E));
-                    }
-                    else if (item.arrivingDate.Date > today)
-                    {
-                        displayStatus = "Предстоящее";
-                        statusColor = new SolidColorBrush(Color.FromRgb(0xFF, 0x98, 0x00));
-                    }
-                    else
-                    {
-                        displayStatus = "Текущее";
-                        statusColor = new SolidColorBrush(Color.FromRgb(0x4C, 0xAF, 0x50));
-                    }
-
-                    string extraOptions = optionsByBooking.TryGetValue(item.bookingId, out var opts) && opts.Any()
-                        ? string.Join(", ", opts)
-                        : "—";
-
-                    int daysSpent;
-                    if (item.bookingStatusId == 2 || item.arrivingDate.Date > today)
-                    {
-                        daysSpent = 0;
-                    }
-                    else if (item.departureDate.Date < today)
-                    {
-                        daysSpent = (item.departureDate.Date - item.arrivingDate.Date).Days;
-                    }
-                    else
-                    {
-                        daysSpent = (today - item.arrivingDate.Date).Days;
-                    }
-
-                    return new
-                    {
-                        roomNumber = item.roomNumber,
-                        roomImage = item.roomImage,
-                        typeName = item.typeName,
-                        guestName = $"{item.clientSurname} {item.clientName} {item.clientPatronomyc}".Trim(),
-                        guestPhone = item.clientPhone,
-                        arrivingDate = item.arrivingDate,
-                        departureDate = item.departureDate,
-                        bookingStatusId = item.bookingStatusId,
-                        displayStatus = displayStatus,
-                        statusColor = statusColor,
-                        extraOptions = extraOptions,
-                        daysSpent = daysSpent,
-                        roomId = item.roomId,
-                        bookingId = item.bookingId,
-                        canCancel = item.bookingStatusId == 1 && item.arrivingDate.Date > today
-                    };
-                })
-                .OrderByDescending(b => b.arrivingDate)
-                .ToList();
-
-                _bookingsView = CollectionViewSource.GetDefaultView(bookings);
-                _bookingsView.Filter = FilterBookings;
-                RoomsListBox.ItemsSource = _bookingsView;
+                var rows=BookingHistoryData.Load();_bookingsView=CollectionViewSource.GetDefaultView(rows);
+                _bookingsView.Filter=FilterBookings;RoomsListBox.ItemsSource=_bookingsView;
             }
+            catch(Exception ex){_bookingsView=null;RoomsListBox.ItemsSource=null;MessageBox.Show(ex.Message,"История",MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
-
         private bool FilterBookings(object item)
         {
-            dynamic booking = item;
-            DateTime today = DateTime.Today;
-
-            string searchText = (searchBookingTB?.Text ?? "").Trim().ToLower();
-            string filterTag = (filtersCB?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
-
-            // Поиск по номеру или ФИО
-            if (!string.IsNullOrEmpty(searchText))
+            var b=item as BookingHistoryRow;if(b==null)return false;var today=DateTime.Today;
+            string text=(searchBookingTB.Text??"").Trim();
+            if(text.Length>0 && !b.roomNumber.ToString().Contains(text) && b.guestName.IndexOf(text,StringComparison.CurrentCultureIgnoreCase)<0)return false;
+            var selected=filtersCB.SelectedItem as ComboBoxItem;string tag=selected==null?"All":selected.Tag as string;
+            switch(tag)
             {
-                bool matches = booking.roomNumber.ToString().Contains(searchText) ||
-                               ((string)booking.guestName).ToLower().Contains(searchText);
-                if (!matches) return false;
-            }
-
-            // Фильтр по вычисляемому статусу
-            switch (filterTag)
-            {
-                case "Upcoming":
-                    return booking.bookingStatusId == 1 && booking.arrivingDate.Date > today;
-                case "Current":
-                    return booking.bookingStatusId == 1 &&
-                           booking.arrivingDate.Date <= today &&
-                           booking.departureDate.Date >= today;
-                case "Completed":
-                    return booking.bookingStatusId == 1 && booking.departureDate.Date < today;
-                case "Canceled":
-                    return booking.bookingStatusId == 2;
-                default:
-                    return true; // All
+                case "Upcoming":return b.state==BookingLifeRules.Expected && b.arrivingDate.Date>today;
+                case "Current":return b.isLegacy?b.bookingStatusId==1 && b.arrivingDate.Date<=today && b.departureDate.Date>today:b.state==BookingLifeRules.CheckedIn;
+                case "Completed":return b.isLegacy?b.bookingStatusId==1 && b.departureDate.Date<=today:b.state==BookingLifeRules.CheckedOut;
+                case "Canceled":return b.state==BookingLifeRules.Canceled;
+                case "Waiting":return !b.isLegacy && b.state==BookingLifeRules.Expected;
+                case "ArrivalsToday":return !b.isLegacy && b.state==BookingLifeRules.Expected && b.arrivingDate.Date==today;
+                case "DeparturesToday":return !b.isLegacy && b.state==BookingLifeRules.CheckedIn && b.departureDate.Date==today;
+                case "Overdue":return !b.isLegacy && b.state==BookingLifeRules.CheckedIn && b.departureDate.Date<today;
+                case "Legacy":return b.isLegacy;
+                default:return true;
             }
         }
-
-        private void searchBookingTB_TextChanged(object sender, TextChangedEventArgs e) => _bookingsView?.Refresh();
-        private void filterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => _bookingsView?.Refresh();
-
-        private void ResetFilters_Click(object sender, RoutedEventArgs e)
+        private void searchBookingTB_TextChanged(object sender,TextChangedEventArgs e){_bookingsView?.Refresh();}
+        private void filterComboBox_SelectionChanged(object sender,SelectionChangedEventArgs e){_bookingsView?.Refresh();}
+        private void ResetFilters_Click(object sender,RoutedEventArgs e){searchBookingTB.Text="";filtersCB.SelectedIndex=0;_bookingsView?.Refresh();}
+        private void RefreshHistory_Click(object sender,RoutedEventArgs e){LoadBookingHistory();}
+        private void Card_MouseLeftButtonDown(object sender,MouseButtonEventArgs e)
         {
-            searchBookingTB.Text = "";
-            filtersCB.SelectedIndex = 0;
-            _bookingsView?.Refresh();
-        }
-
-        private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is FrameworkElement element && element.DataContext != null)
+            var element=sender as FrameworkElement;var row=element==null?null:element.DataContext as BookingHistoryRow;
+            if(row==null)return;
+            try
             {
-                dynamic booking = element.DataContext;
-                var window = new roomReviewWindow(booking, roomReviewWindow.InfoCardMode.BookingHistory);
+                var window=new roomReviewWindow(row,roomReviewWindow.InfoCardMode.BookingHistory);
+                var owner=Window.GetWindow(this);if(owner!=null)window.Owner=owner;
                 window.ShowDialog();
-                LoadBookingHistory(); // обновляем после возможной отмены
             }
+            catch(Exception ex){MessageBox.Show(ex.Message,"История",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            LoadBookingHistory();
         }
     }
 }

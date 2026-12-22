@@ -18,6 +18,8 @@ namespace курсовая
     {
         private readonly dynamic _roomData;
         private readonly InfoCardMode _currentMode;
+        private readonly DateTime? _searchStart,_searchEnd;
+        private readonly int _searchGuests;
 
         public enum InfoCardMode
         {
@@ -26,12 +28,13 @@ namespace курсовая
         }
 
         // 🔥 ОДИН конструктор на все случаи
-        public roomReviewWindow(dynamic roomData, InfoCardMode mode = InfoCardMode.RoomOverview)
+        public roomReviewWindow(dynamic roomData, InfoCardMode mode = InfoCardMode.RoomOverview, DateTime? searchStart = null, DateTime? searchEnd = null, int searchGuests = 1)
         {
             InitializeComponent();
 
             _roomData = roomData;
             _currentMode = mode;
+            _searchStart=searchStart;_searchEnd=searchEnd;_searchGuests=searchGuests;
 
             this.DataContext = _roomData;
 
@@ -50,6 +53,12 @@ namespace курсовая
 
             toBookBtn.Visibility = _currentMode == InfoCardMode.RoomOverview
                 ? Visibility.Visible : Visibility.Hidden;
+            var searchRow = _roomData as AvailableRoomRow;
+            if (_currentMode == InfoCardMode.RoomOverview && searchRow != null && !searchRow.canBook)
+            {
+                toBookBtn.IsEnabled = false;
+                toBookBtn.ToolTip = "Для этого типа номера не настроена цена активного тарифа.";
+            }
         }
 
 
@@ -72,16 +81,17 @@ namespace курсовая
         private void escapeFromReviewBtn_Click(object sender, RoutedEventArgs e) => this.Close();
         private void toBookBtn_Click(object sender, RoutedEventArgs e)
         {
-            //  Берём данные из _roomData, который уже есть в этом окне
-            int roomId = _roomData.roomId;      // или RoomId, если у тебя с большой буквы
-            double price = _roomData.price;     // или Price, если с большой
-
-            var bookingWindow = new bookingWindow
+            try
             {
-                SelectedRoomId = roomId,
-                RoomPrice = price
-            };
-            bookingWindow.ShowDialog();
+                int roomId = _roomData.roomId;
+                var window = new bookingWindow
+                {
+                    Owner=this,SelectedRoomId=roomId,RoomPrice=(double)_roomData.price,
+                    InitialArrivalDate=_searchStart,InitialDepartureDate=_searchEnd,InitialGuests=_searchGuests
+                };
+                if(window.ShowDialog()==true) DialogResult=true;
+            }
+            catch(Exception ex){MessageBox.Show(this,ex.Message,"Бронирование",MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
     }
 }

@@ -6,69 +6,57 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using курсовая.Properties;
 
 namespace курсовая
 {
     public partial class mainPage : Page
     {
-        private ICollectionView _roomsView;  // ✅ Представление для фильтрации
-        private List<dynamic> _allRoomsList; // Оригинальные данные
-
+        private ICollectionView _roomsView;
+        private bool _initializing=true;
+        private DateTime _start,_end;
+        private int _guests;
         public mainPage()
         {
             InitializeComponent();
-            LoadAvailableRooms();
+            searchArrivalPicker.SelectedDate=DateTime.Today;
+            searchDeparturePicker.SelectedDate=DateTime.Today.AddDays(1);
+            for(int i=1;i<=4;i++) searchGuestsCB.Items.Add(i);
+            searchGuestsCB.SelectedIndex=0;
+            _initializing=false;
+            RunSearch();
         }
-
-        private void LoadAvailableRooms()
+        private void SearchDates_Changed(object sender,SelectionChangedEventArgs e)
         {
-            using (var context = new hotelSystemEntities1())
+            if(_initializing || RoomsListBox==null)return;
+            _roomsView=null;RoomsListBox.ItemsSource=null;
+            searchSummary.Text="Параметры изменены. Нажмите «Найти номера», чтобы обновить доступность и цену.";
+        }
+        private void SearchRooms_Click(object sender,RoutedEventArgs e){RunSearch();}
+        private void RunSearch()
+        {
+            _roomsView=null;RoomsListBox.ItemsSource=null;
+            try
             {
-                DateTime today = DateTime.Today;
-                DateTime todayEnd = today.AddDays(1);
-
-                var activeRate = context.rates.FirstOrDefault(rt => rt.isActive);
-                int? activeRateId = activeRate?.rateId;
-
-                var occupiedTodayIds = context.bookingRooms
-                    .Where(br => br.bookings.bookingStatusId == 1
-                                 && br.arrivingDate < todayEnd
-                                 && br.departureDate >= today)
-                    .Select(br => br.roomId)
-                    .Distinct()
-                    .ToList();
-
-                var rooms = (from r in context.rooms
-                             join rt in context.roomTypes on r.typeId equals rt.typeId
-                             join rateRoom in context.rateForRoomTypes
-                                    .Where(x => x.rateId == activeRateId)
-                                  on r.typeId equals rateRoom.typeId into rateGroup
-                             from rateRoom in rateGroup.DefaultIfEmpty()
-                             where !occupiedTodayIds.Contains(r.roomId) 
-                             select new
-                             {
-                                 r.roomId,
-                                 r.roomNumber,
-                                 r.roomFloor,
-                                 r.roomImage,
-                                 r.roomDescription,
-                                 rt.typeName,
-                                 rt.typeId,
-                                 price = rateRoom != null ? rateRoom.price : 0
-                             }).ToList();
-
-                _allRoomsList = rooms.Cast<dynamic>().ToList();
-
-                _roomsView = CollectionViewSource.GetDefaultView(rooms);
-                _roomsView.Filter = FilterRooms;
-                RoomsListBox.ItemsSource = _roomsView;
+                if(!searchArrivalPicker.SelectedDate.HasValue || !searchDeparturePicker.SelectedDate.HasValue || searchGuestsCB.SelectedItem==null)
+                    throw new ArgumentException("Выберите даты заезда/выезда и количество гостей.");
+                _start=searchArrivalPicker.SelectedDate.Value.Date;_end=searchDeparturePicker.SelectedDate.Value.Date;
+                _guests=(int)searchGuestsCB.SelectedItem;
+                var rooms=RoomAvailability.Search(_start,_end,_guests);
+                _roomsView=CollectionViewSource.GetDefaultView(rooms);_roomsView.Filter=FilterRooms;
+                RoomsListBox.ItemsSource=_roomsView;UpdateSummary();
+            }
+            catch(Exception ex)
+            {
+                searchSummary.Text="Поиск не выполнен: "+ex.Message;
+                MessageBox.Show(ex.Message,"Поиск номеров",MessageBoxButton.OK,MessageBoxImage.Warning);
             }
         }
-
-        /// <summary>
-        /// Метод фильтрации (вызывается автоматически при обновлении view)
-        /// </summary>
+        private void UpdateSummary()
+        {
+            if(_roomsView==null)return;
+            int count=_roomsView.Cast<object>().Count();
+            searchSummary.Text=string.Format("{0:dd.MM.yyyy} — {1:dd.MM.yyyy}; гостей: {2}. Найдено с учётом фильтров: {3}. Цена предварительная, без услуг.",_start,_end,_guests,count);
+        }
         private bool FilterRooms(object item)
         {
             dynamic room = item;
@@ -103,6 +91,7 @@ namespace курсовая
             // 4. Фильтр по цене
             if (filterTag?.StartsWith("Price_") == true)
             {
+                if (!room.canBook) return false;
                 var parts = filterTag.Replace("Price_", "").Split('_');
                 double minPrice = double.Parse(parts[0]);
                 double maxPrice = double.Parse(parts[1]);
@@ -113,33 +102,25 @@ namespace курсовая
             return true;
         }
 
-        private void mainSearchTB_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            _roomsView?.Refresh();  // ✅ Обновляем фильтр
-        }
 
-        private void filterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void RefreshFilters(){if(_roomsView!=null){_roomsView.Refresh();UpdateSummary();}}
+        private void mainSearchTB_TextChanged(object sender,TextChangedEventArgs e){RefreshFilters();}
+        private void filterComboBox_SelectionChanged(object sender,SelectionChangedEventArgs e){RefreshFilters();}
+        private void resetFiltersBtn_Click(object sender,RoutedEventArgs e)
+        { mainSearchTB.Text="";filtersCB.SelectedIndex=0;RefreshFilters(); }
+        private void Card_MouseLeftButtonDown(object sender,MouseButtonEventArgs e)
         {
-            _roomsView?.Refresh();  // ✅ Обновляем фильтр
-        }
-
-        private void resetFiltersBtn_Click(object sender, RoutedEventArgs e)
-        {
-            mainSearchTB.Text = "";
-            filtersCB.SelectedIndex = 0;
-            _roomsView?.Refresh();  // ✅ Обновляем фильтр
-        }
-
-        private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is FrameworkElement element && element.DataContext != null)
+            var element=sender as FrameworkElement;
+            var room=element==null?null:element.DataContext as AvailableRoomRow;
+            if(room==null || _roomsView==null)return;
+            try
             {
-                dynamic selectedRoom = element.DataContext;
-
-                // 🔥 ОТКРЫВАЕМ roomReviewWindow, а НЕ bookingWindow!
-                var roomReviewWindow = new roomReviewWindow(selectedRoom);
-                roomReviewWindow.ShowDialog();
+                var window=new roomReviewWindow(room,roomReviewWindow.InfoCardMode.RoomOverview,_start,_end,_guests);
+                var owner=Window.GetWindow(this);if(owner!=null)window.Owner=owner;
+                window.ShowDialog();
             }
+            catch(Exception ex){MessageBox.Show(ex.Message,"Просмотр номера",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            RunSearch(); // Возврат из модального окна всегда обновляет доступность и цену.
         }
     }
 }

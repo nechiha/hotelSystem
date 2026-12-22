@@ -1,0 +1,63 @@
+<Window x:Class="курсовая.roomPeriodsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
+        Title="Недоступность номера" Width="1100" Height="760" MinWidth="900" MinHeight="620"
+        ResizeMode="CanResize" WindowStartupLocation="CenterOwner" Language="ru-RU"
+        Icon="/Icon/IconWithoutBackground.png" FontFamily="pack://application:,,,/Fonts/#Chiron GoRound TC"
+        Loaded="Window_Loaded">
+    <Border Background="White" ClipToBounds="True">
+        <Viewbox Stretch="Uniform" StretchDirection="Both">
+            <Grid Width="1084" Height="720" Margin="0">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="headingText" FontSize="30" Foreground="#e490a5" Margin="0,0,0,10"/>
+                        <TextBlock Text="Дата окончания не включается. С этой даты номер снова доступен, если нет бронирования."
+                                   FontSize="15" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                    </StackPanel>
+                    <DataGrid x:Name="periodsGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" CanUserAddRows="False" FontSize="16" MinHeight="150"
+                              SelectionChanged="Period_Selected" Margin="0,0,0,16">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="С" Binding="{Binding StartDate, StringFormat=dd.MM.yyyy}" Width="125"/>
+                            <DataGridTextColumn Header="До (не включая)" Binding="{Binding EndDate, StringFormat=dd.MM.yyyy}" Width="160"/>
+                            <DataGridTextColumn Header="Причина" Binding="{Binding Reason}" Width="*"/>
+                            <DataGridTextColumn Header="Состояние" Binding="{Binding State}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Grid.Row="2">
+                        <TextBlock x:Name="modeText" Text="Новый период" FontSize="20" Foreground="#A34A64" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Width="230" Margin="0,0,18,0">
+                                <TextBlock Text="Начало" FontSize="16"/>
+                                <DatePicker x:Name="startPicker" Height="38" FontSize="16" Style="{StaticResource DatePickerExtend}"/>
+                            </StackPanel>
+                            <StackPanel Width="230">
+                                <TextBlock Text="Окончание (не включая)" FontSize="16"/>
+                                <DatePicker x:Name="endPicker" Height="38" FontSize="16" Style="{StaticResource DatePickerExtend}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="Причина — обязательно, до 500 символов" FontSize="16" Margin="0,10,0,4"/>
+                        <TextBox x:Name="reasonTB" Height="75" FontSize="16" TextWrapping="Wrap" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto" Padding="8" VerticalContentAlignment="Top"
+                                 Style="{StaticResource TextBoxExtend}" hc:BorderElement.CornerRadius="10"/>
+                        <TextBlock Text="Выберите строку для изменения. Завершённые и отменённые периоды доступны только для просмотра."
+                                   FontSize="13" Foreground="Gray" Margin="0,8,0,12"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Обновить" Click="Refresh_Click" Width="115" Height="42" Margin="0,0,8,0" hc:BorderElement.CornerRadius="12"/>
+                            <Button Content="Новый период" Click="New_Click" Width="150" Height="42" Margin="0,0,8,0" hc:BorderElement.CornerRadius="12"/>
+                            <Button x:Name="cancelPeriodBtn" Content="Отменить / завершить" Click="CancelPeriod_Click" Width="210" Height="42"
+                                    Margin="0,0,8,0" IsEnabled="False" hc:BorderElement.CornerRadius="12"/>
+                            <Button x:Name="savePeriodBtn" Content="Сохранить" Click="Save_Click" Width="140" Height="42"
+                                    Margin="0,0,8,0" Background="#e490a5" Foreground="White" hc:BorderElement.CornerRadius="12"/>
+                            <Button Content="Закрыть" Click="Close_Click" Width="110" Height="42" hc:BorderElement.CornerRadius="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
+</Window>

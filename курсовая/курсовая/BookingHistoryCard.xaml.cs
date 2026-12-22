@@ -1,74 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using курсовая.Properties;
-using MessageBox = HandyControl.Controls.MessageBox;
+using MessageBox=HandyControl.Controls.MessageBox;
 
 namespace курсовая
 {
-    public partial class BookingHistoryCard : UserControl
+    public partial class BookingHistoryCard:UserControl
     {
-        private dynamic _bookingData;
-
-        public BookingHistoryCard()
-        {
-            InitializeComponent();
-        }
-
+        private int _bookingId;
+        public BookingHistoryCard(){InitializeComponent();}
         public void SetBookingData(dynamic bookingData)
         {
-            _bookingData = bookingData;
-            this.DataContext = bookingData;
-
-            // Кнопка отмены видна, только если бронь можно отменить
-            bool canCancel = _bookingData.canCancel;
-            deleteBookingBtn.Visibility = canCancel ? Visibility.Visible : Visibility.Collapsed;
+            _bookingId=(int)bookingData.bookingId;
+            // Повторное чтение: карточка списка могла устареть.
+            var row=BookingHistoryData.Load().FirstOrDefault(r=>r.bookingId==_bookingId && r.roomId==(int)bookingData.roomId);
+            if(row==null)throw new InvalidOperationException("Бронирование изменено или удалено. Обновите историю.");
+            DataContext=row;
+            editBookingBtn.Visibility=row.canEdit?Visibility.Visible:Visibility.Collapsed;
+            checkInBtn.Visibility=row.canCheckIn?Visibility.Visible:Visibility.Collapsed;
+            checkOutBtn.Visibility=row.canCheckOut?Visibility.Visible:Visibility.Collapsed;
+            deleteBookingBtn.Visibility=row.canCancel?Visibility.Visible:Visibility.Collapsed;
         }
-
-        private void deleteBookingBtn_Click(object sender, RoutedEventArgs e)
+        private void Edit_Click(object sender,RoutedEventArgs e)
         {
-            var result = MessageBox.Show(
-                "Вы уверены, что хотите отменить бронирование?",
-                "Подтверждение отмены",
-                MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-            if (result != MessageBoxResult.Yes) return;
-
-            int bookingId = _bookingData.bookingId;
-
-            using (var context = new hotelSystemEntities1())
+            var owner=Window.GetWindow(this);
+            try
             {
-                try
-                {
-                    var booking = context.bookings.Find(bookingId);
-                    if (booking != null)
-                    {
-                        booking.bookingStatusId = 2;
-                        context.SaveChanges();
-                    }
-
-                    MessageBox.Show("Бронирование отменено", "Готово",
-                        MessageBoxButton.OK, MessageBoxImage.Information);
-
-                    Window.GetWindow(this)?.Close();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка при отмене: " + ex.Message, "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                var window=new editBookingWindow(_bookingId);if(owner!=null)window.Owner=owner;
+                if(window.ShowDialog()==true && owner!=null)owner.Close();
+            }
+            catch(Exception ex){MessageBox.Show(ex.Message,"Редактирование брони",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        }
+        private void Apply(BookingAction action)
+        {
+            var owner=Window.GetWindow(this);
+            try
+            {
+                var snapshot=BookingLifecycleStore.Load(_bookingId);
+                string question;
+                if(action==BookingAction.CheckIn)
+                    question="Подтвердить фактическое заселение сейчас?\nКомната № "+snapshot.RoomNumber+", "+snapshot.GuestName+".\nБудет записано текущее время компьютера.";
+                else if(action==BookingAction.CheckOut)
+                    question="Подтвердить фактический выезд сейчас?\nКомната № "+snapshot.RoomNumber+". Счёт автоматически не пересчитывается: доплаты и возвраты этим действием не оформляются.";
+                else question="Отменить бронирование № "+snapshot.Id+"? Счёт останется в истории; возврат денег этим действием не оформляется.";
+                if(MessageBox.Show(owner,question,"Подтверждение",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                BookingLifecycleService.Apply(snapshot,action);
+                MessageBox.Show(owner,"Действие сохранено.","Готово",MessageBoxButton.OK,MessageBoxImage.Information);
+                if(owner!=null)owner.Close();
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(owner,ex.Message,"Действие не подтверждено",MessageBoxButton.OK,MessageBoxImage.Warning);
+                // Возврат к истории обновляет кнопки после конфликта или неопределённого COMMIT.
+                if(owner!=null)owner.Close();
             }
         }
+        private void CheckIn_Click(object sender,RoutedEventArgs e){Apply(BookingAction.CheckIn);}
+        private void CheckOut_Click(object sender,RoutedEventArgs e){Apply(BookingAction.CheckOut);}
+        private void deleteBookingBtn_Click(object sender,RoutedEventArgs e){Apply(BookingAction.Cancel);}
     }
 }

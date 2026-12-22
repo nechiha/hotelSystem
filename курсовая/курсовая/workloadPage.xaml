@@ -87,7 +87,7 @@
                                    FontWeight="Bold"
                                    HorizontalAlignment="Center" 
                                    Foreground="#e490a5"/>
-                        <TextBlock Text="Занято обычных" 
+                        <TextBlock Text="Обычные с бронью" 
                                    FontSize="16" 
                                    Foreground="Gray"
                                    HorizontalAlignment="Center"/>
@@ -111,7 +111,7 @@
                                    FontWeight="Bold"
                                    HorizontalAlignment="Center" 
                                    Foreground="#e490a5"/>
-                        <TextBlock Text="Занято VIP" 
+                        <TextBlock Text="VIP с бронью" 
                                    FontSize="16" 
                                    Foreground="Gray"
                                    HorizontalAlignment="Center"/>
@@ -135,7 +135,7 @@
                                    FontWeight="Bold"                               
                                    HorizontalAlignment="Center" 
                                    Foreground="#e490a5"/>
-                        <TextBlock Text="Всего занято" 
+                        <TextBlock Text="Номеров с бронью" 
                                    FontSize="16" 
                                    Foreground="Gray"
                                    HorizontalAlignment="Center"/>
@@ -176,7 +176,7 @@
             <StackPanel Grid.Column="1" 
                         VerticalAlignment="Center" 
                         HorizontalAlignment="Center">
-                <TextBlock Text="Загруженность"
+                <TextBlock Text="Доступность за период"
                            FontSize="32" 
                            FontWeight="Medium" 
                            Foreground="#e490a5"
@@ -184,10 +184,11 @@
                            Margin="0 0 0 20"/>
                 
                 <lvc:PieChart x:Name="workloadPieChart"
-                              Height="420" 
+                              Height="360" 
                               Width="420"
                               LegendLocation="Bottom" 
                               InnerRadius="0"/>
+                <TextBlock x:Name="reportNote" Width="480" FontSize="13" TextWrapping="Wrap" Foreground="Gray" Margin="0,12,0,0"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" 
